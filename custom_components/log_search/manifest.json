@@ -1,0 +1,9 @@
+{
+  "domain": "log_search",
+  "name": "HA Log Search",
+  "version": "0.3.0",
+  "documentation": "https://developers.home-assistant.io/docs/api/supervisor/endpoints/",
+  "requirements": [],
+  "codeowners": [],
+  "iot_class": "local_polling"
+}

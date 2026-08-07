@@ -1,0 +1,14 @@
+search:
+  name: Search logs
+  description: Search Core, Supervisor, Host and every installed app log.
+  fields:
+    pattern:
+      name: Pattern
+      description: Optional search expression. If omitted, the configured filter entity is used.
+      example: 'alert_send & "History updated" ! webhook'
+      selector:
+        text:
+
+clear:
+  name: Clear results
+  description: Clear the current in-memory log search results.
