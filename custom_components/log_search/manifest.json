@@ -1,7 +1,7 @@
 {
   "domain": "log_search",
   "name": "HA Log Search",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "documentation": "https://github.com/fankicom/log_search",
 	"issue_tracker": "https://github.com/fankicom/log_search/issues",
   "requirements": [],
