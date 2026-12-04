@@ -8,9 +8,8 @@ import os
 from typing import Any
 from urllib.parse import quote
 
-from aiohttp import ClientSession, ClientTimeout
+from aiohttp import ClientSession, ClientTimeout, UnixConnector
 
-from .const import SUPERVISOR_URL
 from .parser import strip_ansi
 
 _LOGGER = logging.getLogger(__name__)
@@ -18,42 +17,29 @@ REQUEST_TIMEOUT = ClientTimeout(total=20)
 
 
 class SupervisorLogClient:
-    def __init__(self, session: ClientSession, source_lines: int) -> None:
-        self._session = session
+    def __init__(self, source_lines: int) -> None:
         self._source_lines = source_lines
-
-        self._token = os.environ.get("SUPERVISOR_TOKEN")
-        supervisor = os.environ.get("SUPERVISOR", "").strip()
-
-        if supervisor:
-            if supervisor.startswith(("http://", "https://")):
-                self._base_url = supervisor.rstrip("/")
-            else:
-                self._base_url = f"http://{supervisor.rstrip('/')}"
-        else:
-            self._base_url = SUPERVISOR_URL
+        self._socket_path = os.environ.get("SUPERVISOR_SOCKET")
+        self._base_url = "http://localhost"
 
     @property
     def available(self) -> bool:
-        return bool(self._token)
+        return bool(self._socket_path)
 
-    @property
-    def headers(self) -> dict[str, str]:
-        return {
-            "Authorization": f"Bearer {self._token}",
-            "Accept": "text/plain",
-        }
+    def _session(self) -> ClientSession:
+        """Erstellt eine Session, die über den Supervisor-Unix-Socket verbindet."""
+        return ClientSession(
+            connector=UnixConnector(path=self._socket_path),
+            timeout=REQUEST_TIMEOUT,
+        )
 
     async def _get_json(self, path: str) -> Any:
         url = f"{self._base_url}{path}"
 
-        async with self._session.get(
-            url,
-            headers=self.headers,
-            timeout=REQUEST_TIMEOUT,
-        ) as response:
-            response.raise_for_status()
-            payload = await response.json()
+        async with self._session() as session:
+            async with session.get(url) as response:
+                response.raise_for_status()
+                payload = await response.json()
 
         if isinstance(payload, dict) and "data" in payload:
             return payload["data"]
@@ -69,14 +55,10 @@ class SupervisorLogClient:
             "verbose": "",
         }
 
-        async with self._session.get(
-            url,
-            headers=self.headers,
-            params=params,
-            timeout=REQUEST_TIMEOUT,
-        ) as response:
-            response.raise_for_status()
-            text = await response.text()
+        async with self._session() as session:
+            async with session.get(url, params=params) as response:
+                response.raise_for_status()
+                text = await response.text()
 
         return strip_ansi(text)
 

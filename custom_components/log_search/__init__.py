@@ -12,7 +12,6 @@ import voluptuous as vol
 from homeassistant.const import ATTR_FRIENDLY_NAME
 from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 import homeassistant.helpers.config_validation as cv
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_interval,
@@ -72,8 +71,7 @@ class LogSearchManager:
         self.max_results: int = config[CONF_MAX_RESULTS]
         self.refresh_interval: int = config[CONF_REFRESH_INTERVAL]
 
-        session = async_get_clientsession(hass)
-        self.client = SupervisorLogClient(session, config[CONF_SOURCE_LINES])
+        self.client = SupervisorLogClient(config[CONF_SOURCE_LINES])
 
         self._lock = asyncio.Lock()
         self._unsubscribers: list[Any] = []
@@ -86,7 +84,7 @@ class LogSearchManager:
         if not self.client.available:
             self._set_error(
                 "",
-                "SUPERVISOR_TOKEN is not available. "
+                "SUPERVISOR_SOCKET is not available. "
                 "This integration requires Home Assistant OS/Supervised.",
             )
             return
