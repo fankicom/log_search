@@ -1,9 +1,11 @@
 {
   "domain": "log_search",
   "name": "HA Log Search",
-  "version": "0.4.1",
-  "documentation": "https://developers.home-assistant.io/docs/api/supervisor/endpoints/",
+  "version": "0.4.3",
+  "documentation": "https://github.com/fankicom/log_search",
+	"issue_tracker": "https://github.com/fankicom/log_search/issues",
   "requirements": [],
-  "codeowners": [],
+  "codeowners": ["@fankicom"],
+	"integration_type": "hub",
   "iot_class": "local_polling"
 }
